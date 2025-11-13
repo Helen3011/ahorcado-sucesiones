@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ahorcado de Sucesiones Numéricas</title>
+<style>
+  body {
+    font-family: 'Segoe UI', sans-serif;
+    background: #f5f5f5;
+    color: #222;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 20px;
+  }
+  h1 { color: #333; }
+  .secuencia { font-size: 1.3em; margin: 20px; }
+  .ahorcado { white-space: pre; font-family: monospace; color: #444; }
+  .input-box { margin: 10px; }
+  button {
+    background: #1976d2;
+    color: white;
+    border: none;
+    padding: 10px 16px;
+    border-radius: 6px;
+    cursor: pointer;
+  }
+  button:hover { background: #0d47a1; }
+  .mensaje { font-weight: bold; margin-top: 10px; }
+</style>
+</head>
+<body>
+
+<h1>🎯 Ahorcado de Sucesiones Numéricas</h1>
+<p>Adivina el número faltante en la secuencia antes de quedarte sin intentos.</p>
+
+<div class="ahorcado" id="ahorcado"></div>
+<div class="secuencia" id="secuencia"></div>
+<p><strong>Pista:</strong> <span id="pista"></span></p>
+
+<div class="input-box">
+  <input type="number" id="respuesta" placeholder="Tu respuesta...">
+  <button onclick="verificar()">Comprobar</button>
+</div>
+
+<p class="mensaje" id="mensaje"></p>
+<button id="reiniciar" onclick="iniciarJuego()">🔁 Jugar otra vez</button>
+
+<script>
+const etapas = [
+`+---+
+    |
+    |
+    |
+    |
+=========`,
+`+---+
+O   |
+    |
+    |
+    |
+=========`,
+`+---+
+O   |
+|   |
+    |
+    |
+=========`,
+`+---+
+O   |
+/|  |
+    |
+    |
+=========`,
+`+---+
+O   |
+/|\\ |
+    |
+    |
+=========`,
+`+---+
+O   |
+/|\\ |
+/   |
+    |
+=========`,
+`+---+
+O   |
+/|\\ |
+/ \\ |
+    |
+=========`];
+
+let secuencia = [];
+let posOculta = 0;
+let intentos = 0;
+let maxIntentos = 6;
+let numeroCorrecto = 0;
+let pista = "";
+
+function generarSucesion() {
+  const tipo = Math.floor(Math.random() * 5);
+  let seq = [];
+  switch (tipo) {
+    case 0: // aritmética
+      const a0 = Math.floor(Math.random() * 9) + 2;
+      const d = Math.floor(Math.random() * 4) + 2;
+      const n = Math.floor(Math.random() * 3) + 5;
+      for (let i = 0; i < n; i++) seq.push(a0 + i * d);
+      pista = "Entre cada número hay la misma diferencia.";
+      break;
+    case 1: // geométrica
+      const a1 = Math.floor(Math.random() * 5) + 1;
+      const r = Math.random() < 0.5 ? 2 : 3;
+      for (let i = 0; i < 6; i++) seq.push(a1 * Math.pow(r, i));
+      pista = "Cada término se multiplica por un mismo número.";
+      break;
+    case 2: // fibonacci
+      seq = [0, 1];
+      while (seq.length < 7) seq.push(seq[seq.length-1] + seq[seq.length-2]);
+      pista = "Cada número es la suma de los dos anteriores.";
+      break;
+    case 3: // cuadrados
+      for (let i = 1; i <= 6; i++) seq.push(i*i);
+      pista = "Cada número es el cuadrado de su posición.";
+      break;
+    case 4: // dobles + 1
+      const b0 = Math.floor(Math.random() * 4) + 1;
+      seq.push(b0);
+      for (let i = 1; i < 6; i++) seq.push(seq[i-1]*2 + 1);
+      pista = "Cada número se duplica y se suma 1.";
+      break;
+  }
+  posOculta = Math.floor(Math.random() * (seq.length - 2)) + 1;
+  numeroCorrecto = seq[posOculta];
+  seq[posOculta] = "_";
+  return seq;
+}
+
+function mostrar() {
+  document.getElementById("ahorcado").textContent = etapas[intentos];
+  document.getElementById("secuencia").textContent = "→ " + secuencia.join(", ");
+  document.getElementById("pista").textContent = pista;
+}
+
+function verificar() {
+  const valor = parseInt(document.getElementById("respuesta").value);
+  if (isNaN(valor)) return alert("Ingresa un número válido.");
+  if (valor === numeroCorrecto) {
+    document.getElementById("mensaje").textContent = "✅ ¡Correcto! La secuencia completa era: " + 
+      secuencia.map(x => (x === "_" ? numeroCorrecto : x)).join(", ");
+    document.getElementById("respuesta").disabled = true;
+  } else {
+    intentos++;
+    if (intentos >= maxIntentos) {
+      document.getElementById("ahorcado").textContent = etapas[intentos];
+      document.getElementById("mensaje").textContent = "💀 Has perdido. El número era " + numeroCorrecto;
+      document.getElementById("respuesta").disabled = true;
+    } else {
+      document.getElementById("mensaje").textContent = "❌ Incorrecto. Intentos restantes: " + (maxIntentos - intentos);
+      mostrar();
+    }
+  }
+}
+
+function iniciarJuego() {
+  intentos = 0;
+  document.getElementById("respuesta").disabled = false;
+  document.getElementById("respuesta").value = "";
+  document.getElementById("mensaje").textContent = "";
+  secuencia = generarSucesion();
+  mostrar();
+}
+
+iniciarJuego();
+</script>
+</body>
+</html>
